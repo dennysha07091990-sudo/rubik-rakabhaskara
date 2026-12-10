@@ -75,7 +75,7 @@ small{color:var(--mut);display:block;margin-top:8px;font-size:.8rem}
   <b>Kelas Rubik</b>
   <div id="ls" style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0"></div>
   <div class="ex" id="lt"></div>
-  <div class="row"><button class="b p" id="ld">Peragakan algoritma</button></div>
+  <div class="row"><button class="b" id="lc">Tampilkan kasus</button><button class="b p" id="ld">Peragakan algoritma</button></div>
 </div>
 <div class="card">
   <b>Latihan gerakan</b>
@@ -344,9 +344,12 @@ var LS=[
 ['6 Posisi sudut','Tujuan: sudut berada di tempat yang benar (warna sampingnya cocok dengan dua tengah di dekatnya). Ulangi algoritma sampai cocok.',"R' B R' F2 R B' R' F2 R2"],
 ['7 Posisi tepi','Langkah terakhir: algoritma ini menukar tiga tepi kuning. Ulangi sampai semua sisi satu warna. Selamat, kubus selesai!',"R D' R D R D R D' R' D' R2"]];
 var cl=0;
-function lesson(i){cl=i;[].forEach.call($('ls').children,function(b,j){b.className='m'+(j==i?' on':'')});$('lt').innerHTML='<b>'+LS[i][0]+'</b><div>'+LS[i][1]+'</div>'+(LS[i][2]?'<div>Algoritma: <b>'+LS[i][2]+'</b></div>':'');$('ld').hidden=!LS[i][2]}
+function lesson(i){cl=i;[].forEach.call($('ls').children,function(b,j){b.className='m'+(j==i?' on':'')});$('lt').innerHTML='<b>'+LS[i][0]+'</b><div>'+LS[i][1]+'</div>'+(LS[i][2]?'<div>Algoritma: <b>'+LS[i][2]+'</b></div><div>Cocokkan dengan kubusmu: ambil kubus yang sudah selesai (tengah putih di atas, hijau di depan), lakukan <b>'+ivs(LS[i][2].split(' ')).join(' ')+'</b>. Warnanya akan sama persis dengan layar. Lalu jalankan algoritma di atas dan lihat hasilnya.</div>':'');$('ld').hidden=$('lc').hidden=!LS[i][2]}
 LS.forEach(function(l,i){var b=document.createElement('button');b.className='m';b.textContent=i||'?';b.setAttribute('aria-label',l[0]);b.onclick=function(){lesson(i)};$('ls').appendChild(b)});
-$('ld').onclick=function(){var a=LS[cl][2];if(!a||busy)return;hideSol();state=SOLVED;start=SOLVED;moves=a.split(' ');gl=moves.map(function(){return LS[cl][0]});idx=0;status('Peragaan: '+LS[cl][0]+'. Tekan Maju untuk melihat tiap langkah.');showSol()};
+function ivs(a){return a.slice().reverse().map(function(m){return m[1]=="'"?m[0]:m[1]=='2'?m:m+"'"})}
+function caseSt(){return run(SOLVED.split(''),ivs(LS[cl][2].split(' '))).join('')}
+$('lc').onclick=function(){if(!LS[cl][2]||busy)return;hideSol();state=caseSt();draw();status('Kasus pelajaran '+LS[cl][0]+' ditampilkan. Samakan warna dengan kubus di tanganmu, lalu tekan Peragakan algoritma.')};
+$('ld').onclick=function(){var a=LS[cl][2];if(!a||busy)return;hideSol();state=caseSt();start=state;moves=a.split(' ');gl=moves.map(function(){return LS[cl][0]});idx=0;status('Peragaan: '+LS[cl][0]+'. Tekan Maju untuk melihat tiap langkah. Di akhir kubus kembali selesai.');showSol()};
 lesson(0);
 ['U','D','L','R','F','B',"U'","D'","L'","R'","F'","B'"].forEach(function(m){var b=document.createElement('button');b.className='m';b.textContent=m;b.onclick=function(){if(busy)return;hideSol();busy=true;spin(m,function(){busy=false;state=ap(state.split(''),m).join('');draw()})};$('pm').appendChild(b)});
 function prog(){
